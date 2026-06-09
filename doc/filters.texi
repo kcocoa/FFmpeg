@@ -20255,6 +20255,43 @@ ffmpeg -i main.mpg -i ref.mkv -lavfi  "[0:v]settb=AVTB,setpts=PTS-STARTPTS[main]
 @end example
 @end itemize
 
+@section psnr_cuda
+
+CUDA accelerated version of the @ref{psnr} filter.
+
+This filter takes two CUDA video streams. The first input is considered the
+"main" source and is passed unchanged to the output. The second input is used
+as the reference video for computing PSNR.
+
+Both inputs must be CUDA frames using the same CUDA device, resolution, and
+underlying software pixel format. The filter supports CPU-compatible planar
+software pixel formats carried by CUDA frames, plus native semiplanar 4:2:0
+formats @code{nv12}, @code{p010}, and @code{p016}.
+
+The accepted options, metadata keys, framesync options, and stats file format
+are the same as for @ref{psnr}.
+
+@subsection Examples
+@itemize
+@item
+Compare two software-decoded inputs after uploading them to CUDA:
+@example
+ffmpeg -init_hw_device cuda=cu:0 -filter_hw_device cu \
+    -i main.mpg -i ref.mpg \
+    -filter_complex "[0:v]hwupload[main];[1:v]hwupload[ref];[main][ref]psnr_cuda=stats_file=stats.log,hwdownload,format=yuv420p" \
+    -f null -
+@end example
+
+@item
+Compare two CUDA-decoded inputs:
+@example
+ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i main.mpg \
+    -hwaccel cuda -hwaccel_output_format cuda -i ref.mpg \
+    -filter_complex "[0:v]scale_cuda=format=nv12[main];[1:v]scale_cuda=format=nv12[ref];[main][ref]psnr_cuda=stats_file=stats.log,hwdownload,format=nv12" \
+    -f null -
+@end example
+@end itemize
+
 @anchor{pullup}
 @section pullup
 
@@ -22911,6 +22948,7 @@ sr_amf=4096:2160:algorithm=sr1-1
 @end example
 @end itemize
 
+@anchor{ssim}
 @section ssim
 
 Obtain the SSIM (Structural SImilarity Metric) between two input videos.
@@ -22980,6 +23018,43 @@ ffmpeg -i main.mpg -i ref.mpg -lavfi  "ssim;[0:v][1:v]psnr" -f null -
 Another example with different containers:
 @example
 ffmpeg -i main.mpg -i ref.mkv -lavfi  "[0:v]settb=AVTB,setpts=PTS-STARTPTS[main];[1:v]settb=AVTB,setpts=PTS-STARTPTS[ref];[main][ref]ssim" -f null -
+@end example
+@end itemize
+
+@section ssim_cuda
+
+CUDA accelerated version of the @ref{ssim} filter.
+
+This filter takes two CUDA video streams. The first input is considered the
+"main" source and is passed unchanged to the output. The second input is used
+as the reference video for computing SSIM.
+
+Both inputs must be CUDA frames using the same CUDA device, resolution, and
+underlying software pixel format. The filter supports CPU-compatible planar
+software pixel formats carried by CUDA frames, plus native semiplanar 4:2:0
+formats @code{nv12}, @code{p010}, and @code{p016}.
+
+The accepted options, metadata keys, framesync options, and stats file format
+are the same as for @ref{ssim}.
+
+@subsection Examples
+@itemize
+@item
+Compare two software-decoded inputs after uploading them to CUDA:
+@example
+ffmpeg -init_hw_device cuda=cu:0 -filter_hw_device cu \
+    -i main.mpg -i ref.mpg \
+    -filter_complex "[0:v]hwupload[main];[1:v]hwupload[ref];[main][ref]ssim_cuda=stats_file=stats.log,hwdownload,format=yuv420p" \
+    -f null -
+@end example
+
+@item
+Compare two CUDA-decoded inputs:
+@example
+ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i main.mpg \
+    -hwaccel cuda -hwaccel_output_format cuda -i ref.mpg \
+    -filter_complex "[0:v]scale_cuda=format=nv12[main];[1:v]scale_cuda=format=nv12[ref];[main][ref]ssim_cuda=stats_file=stats.log,hwdownload,format=nv12" \
+    -f null -
 @end example
 @end itemize
 
